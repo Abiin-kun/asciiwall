@@ -1,0 +1,5 @@
+/asciiwall
+__pycache__/
+*.asc
+*.part
+*.mp4
