@@ -4,7 +4,10 @@
 
 **Live ASCII wallpaper for Wayland and X11. Turns any video into coloured text and plays it on your desktop.**
 
-<img src="assets/screenshot.png" width="820" alt="A Mandelbrot zoom drawn entirely with coloured ASCII characters">
+<img src="assets/preview.gif" width="720" alt="A still picture catches fire and burns into live coloured ASCII text, then burns back into the picture">
+
+<sub>Actual size: the picture burning into the live text and back (<code>--still</code>, <code>--transition 3.5</code>, see
+<a href="#switching-between-a-picture-and-the-text">below</a>). Art by Ainezu, animated by RaeZ (<a href="https://www.youtube.com/watch?v=twReh1vCEFY">Silver Palace – Cinderella Live Wallpaper</a>).</sub>
 
 </div>
 
@@ -49,7 +52,9 @@ asciiwall wall.asc &                 # play it on the desktop, looping
 pkill asciiwall                      # stop
 ```
 
-No video at hand? Make the one in the screenshot:
+No video at hand? Make this one:
+
+<img src="assets/screenshot.png" width="820" alt="A Mandelbrot zoom drawn entirely with coloured ASCII characters">
 
 ```sh
 ffmpeg -f lavfi -i "mandelbrot=size=1920x1080:rate=30:start_scale=1.2:end_scale=0.002:end_pts=300:maxiter=400:inner=period" \
