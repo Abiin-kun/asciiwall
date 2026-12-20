@@ -3,3 +3,6 @@ __pycache__/
 *.asc
 *.part
 *.mp4
+wlr-layer-shell-protocol.h
+wlr-layer-shell-protocol.c
+xdg-shell-protocol.c

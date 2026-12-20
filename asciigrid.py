@@ -48,6 +48,15 @@ ap.add_argument("--font", default="Hack,monospace:bold",
                 help="monospace font: a file or a fontconfig name (default: Hack Bold, else your monospace)")
 ap.add_argument("--contrast", type=float, default=0.35,
                 help="share of local contrast, 0..1; brings out faces in dark scenes (default 0.35)")
+ap.add_argument("--lines", type=float, default=0.0,
+                help="0..1: thin dark lines inside a cell darken it, so line art (eyes, outlines) is drawn "
+                     "instead of averaged away; good for anime (default 0)")
+ap.add_argument("--gamma", type=float, default=0.75,
+                help="tone curve; above 1 spreads bright areas over more characters, for bright faces and "
+                     "white hair that would otherwise all become @ (default 0.75)")
+ap.add_argument("--white", type=float, default=0.9,
+                help="brightness that gets the densest character; raise it above 1 for bright scenes, so "
+                     "light skin and white hair keep their shading (default 0.9)")
 ap.add_argument("--preview", nargs=2, metavar=("FRAME", "PNG"),
                 help="also save this frame as a PNG, drawn the way asciiwall draws it")
 ap.add_argument("--bg", type=float, default=0.3,
@@ -58,6 +67,8 @@ a = ap.parse_args()
 COLS, ROWS = W // CW, H // CH
 if not COLS or not ROWS:
     sys.exit("asciigrid: --cell is bigger than --size")
+if not 0 <= a.lines <= 1 or not a.gamma > 0 or not a.white > 0.1:
+    sys.exit("asciigrid: --lines must be 0..1, --gamma above 0 and --white above 0.1")
 if not 0 < FPS < 65536:
     sys.exit("asciigrid: --fps is out of range")
 limit = MAX_FRAMES if a.frames is None else a.frames
@@ -146,11 +157,16 @@ try:
             f = np.frombuffer(buf, np.uint8).reshape(ROWS, CH, COLS, CW, 3).astype(np.float32) / 255
             c = f.mean(axis=(1, 3))                                     # cell colour (ROWS, COLS, 3)
             lum = c @ Y
+            if a.lines > 0:                                             # the darker pixels of each cell
+                pl = (f @ Y).transpose(0, 2, 1, 3).reshape(ROWS, COLS, CH * CW)
+                k = max(CH * CW // 5, 1)
+                dark = np.partition(pl, k, axis=-1)[..., :k].mean(-1)
+                lum = lum - a.lines * (lum - dark)
             eq = exposure.equalize_adapthist(np.clip(lum, 0, 1), clip_limit=0.015,
                                              kernel_size=(max(ROWS // 4, 1), max(COLS // 8, 1)))
             t = a.contrast * eq + (1 - a.contrast) * lum
             t = np.clip(t + 0.7 * (t - gaussian_filter(t, 1.0)), 0, 1)  # crisper outlines
-            t = np.clip((t - 0.05) / 0.85, 0, 1) ** 0.75
+            t = np.clip((t - 0.05) / (a.white - 0.05), 0, 1) ** a.gamma
             if prev_t is not None:                                      # ignore tiny changes: no flicker
                 t = np.where(np.abs(t - prev_t) < 0.03, prev_t, t)
                 c = np.where((np.abs(c - prev_c).max(-1) < 0.02)[..., None], prev_c, c)
