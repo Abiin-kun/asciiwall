@@ -30,7 +30,7 @@ sudo xbps-install -S gcc make pkg-config libglvnd-devel MesaLib-devel \
     ffmpeg fontconfig python3-numpy python3-Pillow python3-scipy python3-scikit-image
 
 # Debian / Ubuntu
-sudo apt install build-essential pkg-config libgl-dev libegl-dev \
+sudo apt install build-essential pkg-config libgl-dev libegl-dev libopengl-dev \
     libwayland-dev wayland-protocols libx11-dev libxext-dev libxrandr-dev \
     ffmpeg fontconfig python3-numpy python3-pil python3-scipy python3-skimage
 ```
